@@ -10,7 +10,7 @@ description: Make a feature or bug-fix change end to end in this repo — spec, 
 2. **Spec (non-trivial work).** Interview the user until you could write the spec, then write it
    to `docs/specs/YYYY-MM-DD-<topic>.md`: goal, non-goals, acceptance checks, failure modes.
    Keep it short. If the interview ran long, suggest building from the spec in a fresh session.
-3. **Branch.** `git switch -c <agent-or-user>/<short-desc>`. Never work on `main`.
+3. **Branch.** `git switch -c <user>/<short-desc>` (no agent names). Never work on `main`.
 4. **Test first.** Write a test that fails now and will pass when the change is right.
    For a bug, reproduce it as a regression test before fixing.
 5. **Implement** the smallest change that makes the test pass. Touch only what the task needs.

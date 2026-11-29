@@ -24,8 +24,10 @@ Ask the questions; do not guess the assay, platform, organism, or pipeline.
 
 ## Guard rails (enforced for every agent)
 `.agent/hooks/pre_tool_guard.py` applies `policy/authority.yaml`: it blocks raw-data edits,
-force-push/push to `main`, `--no-verify`, `.env` access; it asks before Slurm, S3, installs, and
-edits to scientific config or the agent control plane. Claude Code auto mode does not bypass it.
+force-push/push to `main`, `--no-verify`, `.env` access; it asks before pushing, discarding
+uncommitted work, recursive deletes, Slurm, S3, installs, and edits to scientific config or the
+agent config. This holds in Claude Code's auto mode; Codex prompts via `.codex/rules/policy.rules`
+or stops.
 Skills: `.agents/skills/` (project-interview, data-intake, ship-change).
 
 ## Where things are

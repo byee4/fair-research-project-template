@@ -8,5 +8,4 @@ run() { echo "+ $*"; "$@" || { echo "FAILED: $*"; fail=1; }; }
 run python3 -m pytest -q -x -p no:cacheprovider
 run python3 scripts/check_contracts.py
 run python3 scripts/check_claims.py
-python3 -m pytest -q -p no:cacheprovider tests/test_agent_kit.py >/dev/null 2>&1 || { echo 'FAILED: agent kit self-test (tests/test_agent_kit.py)'; fail=1; }
 exit $fail
