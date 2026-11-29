@@ -25,7 +25,7 @@ jobs:
         with:
           python-version: "3.12"
       - run: pip install pytest pyyaml jsonschema pandas ruff rocrate
-      - name: Definition of done (tests, contracts, claims, agent-kit self-test)
+      - name: Definition of done (tests incl. agent-kit tests, contracts, claims)
         run: bash .agent/done.sh
       - name: pinned pipeline is an exact release
         if: hashFiles('workflow/pipeline.yaml') != ''
@@ -61,30 +61,35 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: uvx zizmor --min-severity medium .github/workflows
 
+  # hashFiles() only works in step-level `if:`, so these jobs always start and their steps skip
+  # when the skeleton isn't installed.
   custom-snakemake:
-    if: hashFiles('workflow/snakemake/Snakefile') != ''
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
       - uses: actions/setup-python@5fda3b95a4ea91299a34e894583c3862153e4b97 # v7.0.0
+        if: hashFiles('workflow/snakemake/Snakefile') != ''
         with:
           python-version: "3.12"
-      - run: pip install snakemake pandas jsonschema pyyaml
-      - run: |
+      - if: hashFiles('workflow/snakemake/Snakefile') != ''
+        run: pip install snakemake pandas jsonschema pyyaml
+      - if: hashFiles('workflow/snakemake/Snakefile') != ''
+        run: |
           snakemake -s workflow/snakemake/Snakefile --configfile tests/fixtures/mini/config.yaml -d . --lint
           snakemake -s workflow/snakemake/Snakefile --configfile tests/fixtures/mini/config.yaml -d . -n
 
   custom-nextflow:
-    if: hashFiles('workflow/nextflow/main.nf') != ''
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
       - uses: nf-core/setup-nextflow@893c28b667aedeba26e37f296d260ccc5bc4d914 # v3.0.1
-      - run: cd workflow/nextflow && nextflow lint .
+        if: hashFiles('workflow/nextflow/main.nf') != ''
+      - if: hashFiles('workflow/nextflow/main.nf') != ''
+        run: cd workflow/nextflow && nextflow lint .
 
   agent-evals:
     if: github.event_name == 'schedule' || github.event_name == 'workflow_dispatch'
