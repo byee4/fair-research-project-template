@@ -29,7 +29,7 @@ IGNORE = shutil.ignore_patterns(".git", "__pycache__", ".pytest_cache", ".ruff_c
 @pytest.mark.parametrize("assay,variant,pipeline", CASES, ids=["/".join(c) for c in CASES])
 def test_init_then_tests_pass(tmp_path, assay, variant, pipeline):
     repo = tmp_path / "repo"
-    shutil.copytree(ROOT, repo, ignore=IGNORE)
+    shutil.copytree(ROOT, repo, ignore=IGNORE, symlinks=True)  # like a git clone
     for p in ("config/samples.tsv", "logs/agent/audit.jsonl"):
         (repo / p).unlink(missing_ok=True)
     py = sys.executable
@@ -85,7 +85,7 @@ def test_init_then_tests_pass(tmp_path, assay, variant, pipeline):
 
 def test_version_latest_refused(tmp_path):
     repo = tmp_path / "repo"
-    shutil.copytree(ROOT, repo, ignore=IGNORE)
+    shutil.copytree(ROOT, repo, ignore=IGNORE, symlinks=True)  # like a git clone
     r = subprocess.run(
         [
             sys.executable,

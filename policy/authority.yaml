@@ -68,8 +68,6 @@ enforcement:
   - data/external/MANIFEST.tsv
   - config/config.yaml
   - schemas/samplesheet.rules.yaml
-  - AGENTS.md
-  - CLAUDE.md
   - .agents/**
   - .codex/**
   - .mcp.json
@@ -80,34 +78,39 @@ enforcement:
   - .env.[!e]*
   - '**/*.pem'
   deny_commands:
+  # Shell access to .env (path rules only cover file tools); .env.example is fine.
+  - '(^|[\s<>=;&|(/"])(\./)?\.env(?!\.example)(\.[\w-]+)?($|[\s;&|)"])'
   - \brm\s+-[a-zA-Z]*r[a-zA-Z]*f?\s+.*data/raw
-  - \bgit\s+push\b.*\b(main|master)\b
-  - \bgit\s+push\s+(-f|--force)
+  - \bgit(\s+-C\s+\S+)*\s+push\b.*\b(main|master)\b
+  - \bgit(\s+-C\s+\S+)*\s+push\s+(-f|--force)
   - \baws\s+s3\s+rm\b
   - \bchmod\s+.*data/raw
-  - \bgit\s+push\b.*(\s-f\b|--force)
-  - \bgit\s+push\s+\S+\s+HEAD:(main|master)\b
-  - \bgit\s+reset\s+--hard\s+origin
-  - \bgit\s+commit\b.*--no-verify
+  - \bgit(\s+-C\s+\S+)*\s+push\b.*(\s-f\b|--force)
+  - \bgit(\s+-C\s+\S+)*\s+push\s+\S+\s+HEAD:(main|master)\b
+  - \bgit(\s+-C\s+\S+)*\s+reset\s+--hard\s+origin
+  - \bgit(\s+-C\s+\S+)*\s+commit\b.*--no-verify
   - \bcurl\b[^|]*\|\s*(ba|z)?sh\b
   - \bchmod\s+-R\s+777\b
-  - \bgit\s+config\b.*core\.hooksPath
+  - \bgit(\s+-C\s+\S+)*\s+config\b.*core\.hooksPath
+  # Outward or hard-to-undo actions, plus the `ask` domains above (installs, cluster, S3).
+  # Codex can't ask from a hook, so .codex/rules/policy.rules prompts there; asks it doesn't
+  # cover (e.g. `curl ... | sh`) are denied under Codex.
   ask_commands:
+  - \bgit(\s+-C\s+\S+)*\s+push\b
+  - \bgit(\s+-C\s+\S+)*\s+tag\b
+  - \bgit(\s+-C\s+\S+)*\s+reset\s+--hard\b
+  - \bgit(\s+-C\s+\S+)*\s+clean\b
+  - \bgit(\s+-C\s+\S+)*\s+(checkout|restore)\s+\.(\s|$)
+  - \brm\s+-[a-zA-Z]*[rR]
+  - \bgh\s+pr\s+merge\b
   - \bsbatch\b
   - \bsrun\b
   - \bsalloc\b
   - \bscancel\b
-  - \baws\s+s3\s+(cp|sync|mv)\b
-  - \baws\s+batch\b
-  - \bpip\s+install\b
-  - \bconda\s+install\b
-  - \bmamba\s+install\b
-  - \bnpm\s+install\b
-  - \bgit\s+push\b
-  - \bcurl\b.*\|\s*(ba)?sh
+  - \baws\b.*\bs3\s+(cp|sync|mv)\b
+  - \baws\b.*\bbatch\b
   - \bpip3?\s+install\b
-  - \buv\s+(add|pip\s+install)\b
+  - \b(conda|mamba)\s+install\b
   - \bnpm\s+(i|install)\b
-  - \bgh\s+pr\s+merge\b
-  - \bgit\s+rebase\b
-  - \brm\s+-[a-zA-Z]*r
+  - \buv(\s+--?[\w-]+(=\S+|\s+[^-\s]\S*)?)*\s+(add|pip\s+install)\b
+  - \bcurl\b.*\|\s*(ba)?sh

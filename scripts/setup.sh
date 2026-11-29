@@ -4,7 +4,7 @@ set -euo pipefail
 cd "$(dirname "$0")/.."
 chmod +x scripts/*.py .agent/hooks/* 2>/dev/null || true
 python3 -m pip install --user pre-commit ruff snakefmt pyyaml jsonschema pandas pytest rocrate
-bash scripts/install_agent_kit.sh      # Claude Code/Codex config, CI, Dependabot, pre-commit
+pre-commit install || echo "pre-commit hook not installed (core.hooksPath set?); run 'pre-commit run --all-files' before committing"
 # Custom Nextflow skeleton only: Nextflow adds workflow/nextflow/bin to PATH.
 if [[ -d workflow/nextflow ]]; then
   mkdir -p workflow/nextflow/bin
