@@ -30,7 +30,10 @@ for f in ${files[@]+"${files[@]}"}; do  # Bash 3.2 + set -u: empty array
     *.sh)  out+=$(bash -n "$f" 2>&1); command -v shellcheck >/dev/null && out+=$(shellcheck -S warning "$f" 2>&1) ;;
     *.yaml|*.yml) out+=$("$PY" -c 'import sys,yaml; yaml.safe_load(open(sys.argv[1]))' "$f" 2>&1) ;;
     *.json) python3 -m json.tool "$f" >/dev/null 2>&1 || out+="invalid JSON: $f" ;;
-    *.toml) out+=$(python3 -c 'import sys,tomllib; tomllib.load(open(sys.argv[1],"rb"))' "$f" 2>&1) ;;
+    *.toml) out+=$(python3 -c 'import sys
+try: import tomllib
+except ImportError: sys.exit(0)  # Python < 3.11
+tomllib.load(open(sys.argv[1],"rb"))' "$f" 2>&1) ;;
   esac
   [[ -x "$ROOT/.agent/post_edit_extra.sh" ]] && out+=$("$ROOT/.agent/post_edit_extra.sh" "$f" 2>&1)
 done

@@ -11,6 +11,8 @@ from conftest import ROOT
 
 if os.environ.get("INIT_SMOKE"):
     pytest.skip("inside an init smoke copy", allow_module_level=True)
+if yaml.safe_load((ROOT / "project.yaml").read_text()).get("initialized"):
+    pytest.skip("template-only test; this project is already initialized", allow_module_level=True)
 
 CASES = []
 for mf in sorted((ROOT / "modules").glob("*/module.yaml")):

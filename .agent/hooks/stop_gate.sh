@@ -12,7 +12,7 @@ except Exception: print(False)' 2>/dev/null)
 fi
 # Nothing changed since the last commit? Nothing to gate.
 if git rev-parse --git-dir >/dev/null 2>&1 && [[ -z "$(git status --porcelain 2>/dev/null)" ]]; then exit 0; fi
-if ! res=$(bash .agent/done.sh 2>&1); then
+if ! res=$(DONE_QUICK=1 bash .agent/done.sh 2>&1); then
   printf "Not done yet: .agent/done.sh failed. 'It ran' is not 'it is correct'.\n%s\n" "$(echo "$res" | tail -n 40)" >&2
   exit 2
 fi

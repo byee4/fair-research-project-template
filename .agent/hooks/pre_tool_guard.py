@@ -120,7 +120,7 @@ def codex_rules_prompt(cmd: str) -> bool:
         return False
     return any(
         len(tokens) >= len(pre)
-        and all(t in (p if isinstance(p, list) else [p]) for t, p in zip(tokens, pre, strict=False))
+        and all(t in (p if isinstance(p, list) else [p]) for t, p in zip(tokens, pre))  # noqa: B905 (py3.9)
         for pre in rule_prefixes()
     )
 

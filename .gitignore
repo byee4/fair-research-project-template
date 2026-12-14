@@ -16,3 +16,6 @@ logs/agent/*.jsonl
 logs/**
 !logs/agent/
 !logs/agent/.gitkeep
+.claude/settings.local.json
+**/.claude/settings.local.json
+CLAUDE.local.md
