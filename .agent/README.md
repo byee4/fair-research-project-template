@@ -6,6 +6,7 @@ advice.
 | Piece | What it does | Wired into |
 |---|---|---|
 | `hooks/pre_tool_guard.py` | Denies or asks on risky commands and file access, from `policy/authority.yaml` | `PreToolUse` in `.claude/settings.json` and `.codex/hooks.json` |
+| `hooks/git_push.py` | Decides which `git push` commands may run | the guard |
 | `hooks/post_edit_check.sh` | Lints or parses the file just edited (plus `post_edit_extra.sh`); problems go back to the agent | `PostToolUse` |
 | `hooks/stop_gate.sh` | The agent can't finish while `done.sh` fails (exit 2) | `Stop` |
 | `done.sh` | Definition of done, run by the Stop hook, CI and humans | Stop hook, CI |
@@ -17,14 +18,20 @@ with `GUARD_ASK_MODE=codex` and leaves those commands to the rules). Codex runs 
 only after you trust the project and review the hooks in `/hooks`.
 
 The guard's rules live in `policy/authority.yaml` under `enforcement`, next to the decision
-domains they implement. Ask rules cover outward or hard-to-undo actions (push, discarding
+domains they implement. Ask rules cover outward or hard-to-undo actions (merge, release, discarding
 uncommitted work, recursive deletes, cluster and S3 jobs, package installs) plus edits to the
 agent config and to files that carry scientific decisions. Everything else is
 left to Claude Code's auto mode and the sandboxes. `tests/test_agent_kit.py` fails if the
 wiring breaks, the guard stops enforcing, or the Codex rules drift from the policy.
 
+GitHub: agents may commit, push feature branches to `origin`, open and update PRs, comment, file
+issues and rerun CI. They ask before merging or approving a PR, pushing tags, deleting remote
+branches, releasing, and changing repository settings. Pushing `main`, force-pushing and
+skipping hooks are denied. In Claude Code's Manual mode every push still prompts. Protect `main`
+on GitHub too (Settings > Rules), because the guard only sees commands typed in this project.
+
 Limits: shell commands are matched by regex, so treat the guard as a tripwire, not a boundary.
-It catches the common forms (including `git -C dir push` and shell access to `.env`), but the
+It catches the common forms (including `git -C dir push`, `sh -c "git push …"` and shell access to `.env`), but the
 real boundaries are Claude Code's Bash sandbox and permission rules and Codex's sandbox. Under
 Codex the guard defers to `.codex/rules` only for plain single commands; compound commands,
 pipes and expansions that need approval are stopped so the user can run them.
