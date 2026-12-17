@@ -24,6 +24,7 @@ Ask the questions; do not guess the assay, platform, organism, or pipeline.
 ## Guard rails
 `.agent/hooks/pre_tool_guard.py` enforces `policy/authority.yaml` for every agent. A block is
 policy, not a bug: don't work around it; ask the human.
+Commits, feature-branch pushes, PRs and comments need no approval. A human merges.
 
 ## Reporting
 Finish with: files changed, tests run (paste output), open questions for the human.
