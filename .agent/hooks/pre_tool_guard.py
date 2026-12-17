@@ -27,6 +27,7 @@ import os
 import re
 import shlex
 import sys
+from functools import lru_cache
 from pathlib import Path
 
 from git_push import PushPolicy, scrub
@@ -36,6 +37,11 @@ POLICIES = [ROOT / "policy" / "authority.yaml", ROOT / ".agent" / "policy.yaml"]
 CODEX_RULES = ROOT / ".codex" / "rules" / "policy.rules"
 AUDIT = Path(os.environ.get("GUARD_AUDIT_LOG") or ROOT / "logs" / "agent" / "audit.jsonl")
 PATCH_FILE = re.compile(r"^\*\*\* (?:(?:Add|Update|Delete) File|Move to): (.+)$", re.MULTILINE)  # Codex apply_patch
+
+
+@lru_cache(maxsize=1)
+def read_stdin() -> str:
+    return sys.stdin.read()
 
 
 def ensure_yaml() -> None:
@@ -179,7 +185,7 @@ def main() -> int:
     if cli:
         checks = [(k, v) for k, v in (("command", a.command), ("write", a.write), ("read", a.read)) if v]
     else:
-        raw = sys.stdin.read()
+        raw = read_stdin()
         data = json.loads(raw) if raw.strip() else {}
         checks = checks_from_payload(data)
         cwd = data.get("cwd") or cwd
@@ -232,4 +238,16 @@ def main() -> int:
 
 
 if __name__ == "__main__":
-    sys.exit(main())
+    try:
+        sys.exit(main())
+    except Exception as err:
+        # Agents ignore a crashed hook, and nothing else checks which branch a push goes to.
+        text = " ".join(sys.argv[1:]) or read_stdin()
+        if not re.search(r"\bgit\b.*\bpush\b", text, re.DOTALL):
+            raise
+        print(
+            f"BLOCKED: pre_tool_guard.py can't check this push ({err}). Ask the user to push, or to "
+            "fix the guard (it needs PyYAML: python3 -m pip install --user pyyaml).",
+            file=sys.stderr,
+        )
+        sys.exit(2)
