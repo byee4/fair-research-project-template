@@ -106,7 +106,17 @@ jobs:
         env:
           ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
           EVAL_MODEL: ${{ vars.EVAL_MODEL }}
-        run: inspect eval evals/inspect/lab_tasks.py --model "anthropic/${EVAL_MODEL}" --log-dir eval-logs
+        # code_tasks runs only once a case targets "pytest": Inspect errors on an empty dataset.
+        run: |
+          if [ -z "$ANTHROPIC_API_KEY" ] || [ -z "$EVAL_MODEL" ]; then
+            echo "::warning::Agent evals skipped: set the ANTHROPIC_API_KEY secret and EVAL_MODEL variable to run them"
+            exit 0
+          fi
+          tasks=(evals/inspect/lab_tasks.py@judgment_tasks)
+          if grep -q '"target": "pytest"' evals/cases/lab_tasks.jsonl; then
+            tasks+=(evals/inspect/lab_tasks.py@code_tasks)
+          fi
+          inspect eval "${tasks[@]}" --model "anthropic/${EVAL_MODEL}" --log-dir eval-logs
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: eval-logs
